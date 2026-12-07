@@ -1,4 +1,4 @@
-# 🌏 Atla - Autonomous Quantitative Research & Alpha Discovery Engine.
+# 🌏 Atlas - Autonomous Quantitative Research & Alpha Discovery Engine.
 Atlas is a quantitative research laboratory for autonomously discovering,
 testing and validating predictive relationships between real-world (alternative)
 information and financial markets.
