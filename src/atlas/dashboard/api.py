@@ -11,6 +11,9 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from pydantic import BaseModel
 
 from atlas.data.storage import ResearchStore
@@ -323,5 +326,25 @@ def create_app(store: ResearchStore | None = None) -> FastAPI:
             "generated_at": __import__("datetime").datetime.now(__import__("datetime").UTC).isoformat(),
             "providers": providers,
         }
+
+    # ------------------------------------------------------------------ serve built frontend (if available)
+    frontend_dir = (
+        Path(__file__).resolve().parent.parent.parent.parent
+        / "dashboard_frontend"
+        / "dist"
+    )
+    if frontend_dir.exists() and (frontend_dir / "index.html").exists():
+        app.mount(
+            "/assets",
+            StaticFiles(directory=str(frontend_dir / "assets")),
+            name="static-assets",
+        )
+
+        @app.get("/{full_path:path}")
+        async def spa_fallback(full_path: str):
+            """Serve the React SPA for any non-API route."""
+            if full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not found")
+            return FileResponse(str(frontend_dir / "index.html"))
 
     return app

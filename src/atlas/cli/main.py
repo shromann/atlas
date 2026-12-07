@@ -1504,10 +1504,6 @@ def campaign_dashboard(
         store.close()
 
 
-    finally:
-        store.close()
-
-
 # ------------------------------------------------------------------ Phase 10: Strategy Discovery
 @strategies_app.command(name="discover")
 def strategies_discover(
@@ -1814,7 +1810,7 @@ def strategies_leaderboard() -> None:
 
 @strategies_app.command(name="portfolio")
 def strategies_portfolio(
-    strategy_ids: str = typer.Argument("AAPL,MSFT", "--strategies", "-s", help="Comma-separated strategy IDs"),
+    strategy_ids: str = typer.Option("AAPL,MSFT", "--strategies", "-s", help="Comma-separated strategy IDs"),
 ) -> None:
     """Build portfolio from strategies (Phase 10)."""
     from atlas.strategies.portfolio import PortfolioEngine, PortfolioConfig
@@ -1876,6 +1872,94 @@ def strategies_report(
         console.print(f"  Confidence: {strategy.confidence_score:.3f}")
     finally:
         store.close()
+
+
+# ------------------------------------------------------------------ dashboard (Phase 10)
+@app.command(name="dashboard")
+def dashboard(
+    host: str = typer.Option("127.0.0.1", "--host", help="Backend bind host"),
+    port: int = typer.Option(8000, "--port", "-p", help="Backend port"),
+    frontend_port: int = typer.Option(5173, "--frontend-port", help="Frontend dev server port"),
+) -> None:
+    """Launch the Atlas Strategy Intelligence Dashboard (Phase 10).
+
+    Starts a FastAPI backend serving the research API and a React frontend
+    for exploring strategies, backtests, portfolios, and validation results.
+    No live trading functionality is introduced.
+    """
+    import subprocess
+    import sys
+    import time
+    import webbrowser
+    from pathlib import Path
+
+    backend_dir = Path(__file__).resolve().parent.parent.parent.parent
+    frontend_dir = backend_dir / "dashboard_frontend"
+
+    console.print("[bold]Atlas Strategy Intelligence Dashboard[/bold]")
+    console.print(f"  Backend:  http://{host}:{port}")
+    console.print(f"  Frontend: http://localhost:{frontend_port}")
+    console.print()
+
+    # Start the FastAPI backend.
+    backend_cmd = [
+        sys.executable, "-m", "uvicorn",
+        "atlas.dashboard.api:create_app",
+        "--factory",
+        "--host", host,
+        "--port", str(port),
+    ]
+    backend_proc = subprocess.Popen(
+        backend_cmd,
+        cwd=str(backend_dir),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+
+    # Start the frontend dev server if it exists.
+    frontend_proc = None
+    frontend_url = f"http://localhost:{frontend_port}"
+    if frontend_dir.exists() and (frontend_dir / "package.json").exists():
+        console.print("[green]Frontend found; starting dev server...[/green]")
+        frontend_proc = subprocess.Popen(
+            ["npm", "run", "dev", "--", "--port", str(frontend_port), "--host"],
+            cwd=str(frontend_dir),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        # Wait briefly for frontend to be ready.
+        import urllib.request, urllib.error
+        for _ in range(40):
+            try:
+                urllib.request.urlopen(frontend_url, timeout=1)
+                break
+            except (urllib.error.URLError, OSError):
+                time.sleep(0.5)
+    else:
+        console.print(
+            "[yellow]Frontend not built. Run `npm install && npm run build` "
+            f"in {frontend_dir} to enable the React UI.[/yellow]"
+        )
+        frontend_url = f"http://{host}:{port}/docs"
+
+    console.print(f"[green]Dashboard running at {frontend_url}[/green]")
+    console.print("[dim]Press Ctrl+C to stop.[/dim]")
+
+    try:
+        webbrowser.open(frontend_url)
+        backend_proc.wait()
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Shutting down dashboard...[/yellow]")
+    finally:
+        for proc in (frontend_proc, backend_proc):
+            if proc and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
 
 
 def main() -> None:

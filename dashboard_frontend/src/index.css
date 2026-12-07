@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 3%;
+    --foreground: 0 0% 98%;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+.kpi-card {
+  @apply rounded-xl border border-slate-800 bg-slate-900/50 p-4 shadow-sm;
+}
+.kpi-title {
+  @apply text-xs text-slate-400 font-medium tracking-wider uppercase mb-1;
+}
+.kpi-value {
+  @apply text-2xl font-semibold text-slate-100;
+}
+.kpi-trend {
+  @apply text-xs font-medium mt-1;
+}
+.table-header {
+  @apply bg-slate-900 border-b border-slate-800;
+}
+.table-row {
+  @apply border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors;
+}
+.badge {
+  @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium;
+}
+.badge-ok {
+  @apply text-green-400;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.05);
+}
+.badge-warn {
+  @apply text-amber-400;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.05);
+}
+.badge-bad {
+  @apply text-red-400;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.05);
+}
+.badge-neutral {
+  @apply text-slate-400;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.05);
+}

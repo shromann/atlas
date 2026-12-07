@@ -85,8 +85,68 @@ must never be presented as validated strategies.
 ## Development
 
 ```bash
-uv sync --extra dev --extra financial --extra social --extra ml
+uv sync --extra dev --extra financial --extra social --extra ml --extra dashboard
 uv run pytest
 uv run ruff check src tests
 uv run atlas --help
 ```
+
+## Atlas Strategy Intelligence Dashboard (Phase 10)
+
+The dashboard is a read-only research and analytics interface for exploring,
+monitoring, comparing, and evaluating every trading strategy discovered by
+Atlas. It connects to the existing Atlas research database and displays actual
+persisted results — no hardcoded or fabricated examples. It does **not** place
+live orders.
+
+### Install
+
+```bash
+uv sync --extra dashboard
+```
+
+### Launch
+
+```bash
+# Start the backend (FastAPI) and React frontend
+uv run atlas dashboard
+```
+
+By default the backend runs at `http://127.0.0.1:8000` and the frontend at
+`http://localhost:5173`. The browser opens automatically.
+
+### Usage
+
+The dashboard exposes a REST API and a React frontend:
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/dashboard/overview` | KPI cards and lifecycle breakdown |
+| `GET /api/strategies` | Strategy list with filtering, search, pagination |
+| `GET /api/strategies/{id}` | Strategy specification and validation history |
+| `GET /api/strategies/{id}/performance` | Performance metrics and equity curve |
+| `GET /api/strategies/{id}/trades` | Individual trade records |
+| `GET /api/strategies/{id}/validation` | Validation pipeline stage |
+| `GET /api/strategies/compare` | Multi-strategy comparison |
+| `GET /api/portfolios` | Portfolio list |
+| `GET /api/portfolios/{id}` | Portfolio detail |
+| `GET /api/research/campaigns` | Research campaigns |
+| `GET /api/research/experiments` | Experiment results |
+| `GET /api/data/health` | Provider health and data coverage |
+
+### Frontend pages
+
+1. **Overview** — KPI cards, lifecycle breakdown, system warnings
+2. **Strategy Explorer** — searchable, filterable, sortable strategy table
+3. **Strategy Comparison** — side-by-side strategy comparison
+4. **Portfolio Analytics** — allocation methods and risk metrics
+5. **Validation Pipeline** — stage progression and experiment results
+6. **Research Activity** — activity feed linked to strategies/experiments
+7. **Data Health** — provider health and data coverage
+
+### Notes
+
+- All metrics are derived from stored Atlas research results.
+- Synthetic demonstration data is clearly labelled and is not real-world alpha.
+- No API keys or credentials are exposed to the frontend.
+- No live trading functionality is introduced.
