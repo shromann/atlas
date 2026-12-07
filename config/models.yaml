@@ -1,0 +1,26 @@
+# Atlas model configuration
+
+models:
+  directional:
+    estimator: logistic            # logistic | ridge | xgboost | lightgbm
+    max_iter: 2000
+    class_weight: balanced
+
+  volatility:
+    estimator: logistic
+
+  baseline:
+    # Naive majority-class baseline; complex models must beat this OOS.
+    type: majority
+
+  feature_set_default:
+    - return_1d
+    - return_5d
+    - realised_vol_20
+    - rsi_14
+    - momentum_20
+    - volume_zscore_20
+    - price_to_sma20
+
+  # Prefer simpler models when out-of-sample performance is equivalent.
+  prefer_simpler: true

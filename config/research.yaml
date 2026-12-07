@@ -1,0 +1,27 @@
+# Atlas research configuration
+
+research:
+  environment: development
+  data_dir: ./data
+  log_level: INFO
+
+  default_horizons: ["5min", "15min", "1h", "4h", "1d", "5d", "20d"]
+  random_seed: 42
+
+  # Experimentation defaults
+  embargo_days: 5
+  train_fraction: 0.6
+  test_start_fraction: 0.7
+  min_train_rows: 10
+  min_test_rows: 5
+  min_sample_rows: 20
+
+  # Statistical significance thresholds
+  alpha: 0.05
+  multiple_testing_method: fdr_bh   # bonferroni | fdr_bh | fdr_by
+
+  # Significance bar for a hypothesis to be deemed "supported"
+  min_out_of_sample_ic: 0.05
+
+  # Safety
+  max_experiments_per_hypothesis: 50   # guard against uncorrected mining

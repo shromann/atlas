@@ -1,0 +1,32 @@
+# Atlas provider configuration
+# Provider instances are keyed by source name.
+
+providers:
+  synthetic:
+    enabled: true
+    name: synthetic
+    source: synthetic
+    rate_limit_calls_per_minute: 10000
+
+  lse:
+    enabled: false
+    name: lse
+    source: lse
+    rate_limit_calls_per_minute: 60
+    credentials:
+      api_key: "${ATLAS_LSE_API_KEY}"
+
+  newsdata:
+    enabled: false
+    name: newsdata
+    source: newsdata
+    rate_limit_calls_per_minute: 60
+    credentials:
+      api_key: "${ATLAS_NEWSDATA_API_KEY}"
+
+  twscrape:
+    enabled: false
+    name: twscrape
+    source: twscrape
+    rate_limit_calls_per_minute: 60
+    credentials: {}
